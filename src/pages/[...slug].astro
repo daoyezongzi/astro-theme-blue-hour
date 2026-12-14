@@ -1,0 +1,21 @@
+---
+import { render } from 'astro:content';
+import PostLayout from '../layouts/PostLayout.astro';
+import { postPath } from '../lib/posts';
+import { library } from '../lib/library';
+
+export async function getStaticPaths() {
+  const { posts, topics } = await library();
+  return posts.map(post => {
+    const topic = topics.find(topic => topic.data.members.some(member => member.post === post.data.uid));
+    const memberIndex = topic?.data.members.findIndex(member => member.post === post.data.uid) ?? -1;
+    const nextId = topic?.data.members[memberIndex + 1]?.post;
+    const peers = posts.filter(peer => peer.data.section === post.data.section);
+    const next = posts.find(peer => peer.data.uid === nextId) ?? peers[peers.findIndex(peer => peer.data.uid === post.data.uid) + 1];
+    return { params: { slug: postPath(post).slice(1, -1) }, props: { post, next } };
+  });
+}
+const { post, next } = Astro.props;
+const { Content, headings } = await render(post);
+---
+<PostLayout post={post} headings={headings} next={next}><Content /></PostLayout>

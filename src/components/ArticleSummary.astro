@@ -1,0 +1,22 @@
+---
+import { dateLabel, postPath, type Post } from '../lib/posts';
+import { dimensions } from '../data/photos';
+import Photo from './Photo.astro';
+interface Props { post: Post; illustrated?: boolean }
+const { post, illustrated } = Astro.props;
+const sizeEntry = dimensions[post.data.uid as keyof typeof dimensions];
+const previewSrc = sizeEntry?.thumbnail?.[0]?.src;
+---
+<article class={`article-summary theme-${post.data.section}`} data-preview-src={previewSrc} data-preview-label={dateLabel(post)}>
+  {illustrated && previewSrc && (
+    <a class="summary-photo" href={postPath(post)} aria-label={post.data.title} tabindex="-1">
+      <Photo uid={post.data.uid} decorative sizes="(max-width: 700px) 23vw, 140px" />
+    </a>
+  )}
+  <time datetime={post.data.date.slice(0, 10)}>{dateLabel(post)}</time>
+  <div class="article-summary-body">
+    <h3><a href={postPath(post)}>{post.data.title}</a></h3>
+    <p>{post.data.description}</p>
+  </div>
+  <a class="article-summary-section" href={`/${post.data.section}/`}>{post.data.section === 'writing' ? '心海' : '熔炉'}</a>
+</article>

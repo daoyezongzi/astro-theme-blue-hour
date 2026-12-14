@@ -1,0 +1,36 @@
+---
+interface Props { title: string; label: string; description: string }
+const { title, label, description } = Astro.props;
+---
+<header class="page-heading section-heading-intro">
+  {label !== 'PHOTOGRAPHY' && (
+    <svg class="chapter-mark" viewBox="0 0 180 108" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      {label === 'INNER SEA' && <>
+        <path d="M48 63a42 42 0 0 1 84 0Z" fill="currentColor"/>
+        {[70, 78, 86, 94].map((y, i) => <path d={`M${8 + i * 12} ${y}H${172 - i * 12}`} />)}
+        <circle cx="108" cy="45" r="41" stroke-dasharray="2 4"/>
+      </>}
+      {label === 'FORGE' && <>
+        <path d="M22 90 75 7l22 38-29 45Z" fill="currentColor"/>
+        <path d="M75 90 126 8l35 82ZM18 98h147"/>
+        <circle cx="132" cy="66" r="14" fill="currentColor"/>
+      </>}
+      {label === 'CHRONICLE' && <>
+        {[54, 78, 102, 126].map(x => <ellipse cx={x} cy="54" rx="23" ry="48" transform={`rotate(32 ${x} 54)`} />)}
+        <path d="M7 54h166"/><circle cx="90" cy="54" r="8" fill="currentColor"/>
+      </>}
+      {label === 'TOPICS' && <>
+        {[34, 55, 76, 97, 118].map((x, i) => <rect x={x} y={18 - i * 3} width="14" height="81" fill={i === 2 ? 'currentColor' : 'none'} transform="skewX(8)" />)}
+        <path d="M15 39 162 18M25 88 170 67"/>
+      </>}
+      {label === 'FRIENDS' && <>
+        <circle cx="65" cy="54" r="43" fill="currentColor"/>
+        <circle cx="115" cy="54" r="43"/>
+        <path d="M90 19a43 43 0 0 0 0 70 43 43 0 0 0 0-70" fill="var(--bg)"/>
+      </>}
+    </svg>
+  )}
+  <p class="eyebrow">{label}</p>
+  <h1>{title}</h1>
+  <p>{description}</p>
+</header>

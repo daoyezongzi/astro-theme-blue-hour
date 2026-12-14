@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlueHour from './BlueHour.astro';
+import ArticleCard from './ArticleCard.astro';
+import ArticleSummary from './ArticleSummary.astro';
+import PaginatedList from './PaginatedList.astro';
+import Photo from './Photo.astro';
+import { homeContent } from '../lib/home';
+import site from '../data/site.json';
+import { photos } from '../data/photos';
+
+const { featured, recent, sparks, letters } = await homeContent();
+const initialLetter = letters[0];
+const peekIds = photos.slice(0,6).map(photo => photo.id);
+---
+<BaseLayout>
+  <BlueHour letters={letters} />
+  <div class="shell journal">
+    <div class="contents">
+      <section id="articles" aria-labelledby="recent-title">
+        <header class="chapter"><h2 id="recent-title">近作</h2><em>Journal</em><a href="/archive/">全部文章 ↗</a></header>
+        <div class="recent-stream">{recent.map(post => <ArticleSummary post={post} illustrated />)}</div>
+      </section>
+      <section id="sparks" aria-labelledby="sparks-title">
+        <header class="chapter"><h2 id="sparks-title">星火</h2><em>Sparks</em></header>
+        {sparks.length ? (
+          <PaginatedList id="spark-list" parameter="sparkPage">
+            <div class="article-stream">{sparks.map(post => (
+              <div data-page-item>
+                <blockquote>{letters.find(letter => letter.uid === post.data.uid)?.quote}</blockquote>
+                <ArticleSummary post={post} />
+              </div>
+            ))}</div>
+          </PaginatedList>
+        ) : <p class="spark-empty">一片荒原，等待着星火。</p>}
+      </section>
+    </div>
+
+    <section aria-labelledby="featured-title">
+      <header class="chapter"><h2 id="featured-title">选读</h2><em>Selected Works</em></header>
+      <div class="featured-grid">
+        {featured.map(post => (
+          <div class={`theme-${post.data.section} featured-slot`}>
+            <ArticleCard post={post} />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="home-title">
+      <header class="chapter"><h2>自序</h2><em>Preface</em><a href="/about/">关于{site.author} ↗</a></header>
+      <div class="hero hero-with-photo">
+      <div class="hero-copy">
+        <h3 id="home-title">{site.intro}</h3>
+        <p>{site.preface}</p>
+      </div>
+
+      <figure class="hero-photo" data-hero-aperture tabindex="0" role="button" aria-label="切换蓝晒色调" aria-pressed="false">
+        <div class="suprematist-frame">
+          <span class="hero-monolith" aria-hidden="true"></span>
+          <div class="hero-canvas">
+            <Photo uid="hero" full eager sizes="(max-width: 800px) calc(100vw - 40px), (max-width: 1216px) 50vw, 590px" />
+            <div class="aperture-flash" aria-hidden="true"></div>
+          </div>
+          <svg class="postmark" viewBox="0 0 202 110" fill="none" stroke="currentColor" aria-hidden="true">
+            <defs>
+              <path id="postal-wave" d="M2 35c31-15 63 17 98 1"/>
+              <path id="postal-arc" d="M111 55a38 38 0 1 1 76 0"/>
+            </defs>
+            <g stroke-width="1.6">
+              <use href="#postal-wave"/><use href="#postal-wave" y="11"/>
+              <use href="#postal-wave" y="22"/><use href="#postal-wave" y="33"/>
+              <circle cx="149" cy="55" r="51"/>
+              <circle cx="149" cy="55" r="47" stroke-width=".8"/>
+              <circle cx="149" cy="55" r="33"/>
+              <path d="m123 52 49-15-17 37-10-13-8 7 1-11Z M138 57l34-20-27 24"/>
+            </g>
+            <g fill="currentColor" stroke="none" text-anchor="middle" font-family="Georgia,serif">
+              <text font-size="10" letter-spacing="1.2"><textPath href="#postal-arc" startOffset="50%">{site.subtitle.toUpperCase()}</textPath></text>
+              <text x="149" y="99" font-size="10" letter-spacing="2">{site.since}</text>
+              <circle cx="109" cy="60" r="2"/><circle cx="189" cy="60" r="2"/>
+            </g>
+          </svg>
+        </div>
+        <figcaption aria-hidden="true">
+          <span class="print-swatches"></span>
+          <span class="print-mode">原色</span><span class="print-mode">蓝晒</span>
+        </figcaption>
+      </figure>
+
+      <aside class="letter-fragment" data-letter-deck data-section={initialLetter.section} data-letter-index="0" aria-label="文摘">
+        <blockquote class="letter-fragment-quote" data-letter-quote aria-live="polite">“{initialLetter.quote}”</blockquote>
+        <div class="letter-fragment-bar">
+          <a class="letter-fragment-source" data-letter-link href={initialLetter.path}>
+            <span data-letter-title>《{initialLetter.title}》</span>
+            <time data-letter-date>{initialLetter.date}</time>
+          </a>
+          <button type="button" class="fragment-next" data-letter-next aria-label="换一句">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M20 10a8 8 0 1 0-.7 5M20 4v6h-6"/>
+            </svg>
+          </button>
+        </div>
+        <script type="application/json" data-letter-data set:html={JSON.stringify(letters).replace(/</g, '\\u003c')} />
+      </aside>
+      </div>
+    </section>
+
+    <section class="film-peek-section" aria-labelledby="film-peek-title">
+      <header class="chapter"><h2 id="film-peek-title">流光</h2><em>Photography</em><a href="/photos/">照片墙 ↗</a></header>
+      <a class="film-peek-strip" href="/photos/" aria-label="浏览流光照片墙中的摄影作品">
+        {peekIds.map((uid, index) => (
+          <figure class="film-frame">
+            <Photo uid={uid} sizes="(max-width: 700px) 30vw, 200px" />
+            <figcaption>0{index + 1} ▸</figcaption>
+          </figure>
+        ))}
+      </a>
+    </section>
+  </div>
+</BaseLayout>

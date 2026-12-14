@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ContentList from '../components/ContentList.astro';
+import { allPosts, postSection } from '../lib/posts';
+const posts = (await allPosts()).filter(post => postSection(post) === 'writing');
+---
+<BaseLayout title="心海" section="writing">
+  <div class="shell interior">
+    <SectionHeading title="心海" label="INNER SEA" description="文学 · 哲学 · 诗歌" />
+    <noscript>{posts.length} 篇文字</noscript>
+    <ContentList posts={posts} section="writing" />
+    <p class="section-tools"><a href="/writing/rss.xml">订阅心海 RSS ↗</a></p>
+  </div>
+</BaseLayout>

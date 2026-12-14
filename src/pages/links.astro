@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { friends } from '../data/friends';
+import site from '../data/site.json';
+---
+<BaseLayout title="友人" description="一些相识的人，和他们认真经营的小小世界。">
+  <div class="shell interior friends-page">
+    <SectionHeading title="友人" label="FRIENDS" description="一些相识的人，和他们认真经营的小小世界。" />
+    <section aria-labelledby="friends-title" data-reveal>
+      <div class="friends-heading"><h2 id="friends-title">远方的来信</h2><span>{String(friends.length).padStart(2, '0')} 位友人</span></div>
+      <ul class="friends-grid">
+        {friends.map(friend => <li>
+          <a class="friend-card" href={friend.url} target="_blank" rel="noopener noreferrer" aria-label={`${friend.name}，${friend.description}（在新标签页打开）`}>
+            <span class="friend-avatar" aria-hidden="true">
+              {friend.avatar ? <img src={friend.avatar} alt="" width="48" height="48" loading="lazy" decoding="async" /> : <span class="friend-initial">{Array.from(friend.name)[0].toUpperCase()}</span>}
+            </span>
+            <div class="friend-copy">
+              <h3>{friend.name}</h3>
+              <span class="friend-description">{friend.description}</span>
+              <span class="friend-domain">{new URL(friend.url).hostname}</span>
+            </div>
+            <svg class="friend-arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 18 18 6M6 6h12v12" /></svg>
+          </a>
+        </li>)}
+      </ul>
+    </section>
+    <section class="friends-invitation" aria-labelledby="invitation-title" data-reveal>
+      <div>
+        <p class="eyebrow">KEEP IN TOUCH</p>
+        <h2 id="invitation-title">也留一个你的地址吧。</h2>
+        <p>欢迎交换友链。写封邮件，聊聊你的小站。</p>
+        <div class="invitation-actions">
+          {site.email && <a class="text-link" href={'mailto:'+site.email}>写信给我 ↗</a>}
+          <button type="button" class="atelier-switch" data-copy-site>复制站点信息</button>
+        </div>
+        <p class="copy-status" data-copy-status role="status" aria-live="polite"></p>
+      </div>
+      <dl class="friend-site-info"><div><dt>站名</dt><dd>{site.title}</dd></div><div><dt>地址</dt><dd><a href={site.url}>{site.url}</a></dd></div><div><dt>简介</dt><dd>{site.description}</dd></div></dl>
+    </section>
+  </div>
+</BaseLayout>

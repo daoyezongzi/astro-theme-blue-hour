@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import '../styles/photo-wall.css';
+import { photos } from '../data/photos';
+---
+<BaseLayout title="流光" description={`一些经过，一些停留。${photos.length} 张摄影在横向照片墙中随机展出。`} immersive>
+  <div class="wall-layout">
+    <div class="wall-heading shell interior">
+      <SectionHeading title="流光" label="PHOTOGRAPHY" description="一些经过，一些停留。" />
+      <div class="wall-tools">
+        <span id="photo-count">{photos.length} 张照片</span>
+        <nav class="toolbar" aria-label="照片墙工具">
+          <button id="autoplay-toggle" type="button" aria-label="暂停自动滚动" aria-pressed="true"><span class="playback-icon" aria-hidden="true"></span><span id="autoplay-label" class="control-label">自动漫游</span></button>
+        </nav>
+      </div>
+    </div>
+    <section id="wall" tabindex="0" aria-label="横向循环照片墙，拖动或使用滚轮横向浏览，点击照片查看大图">
+      <div id="canvas"></div>
+      <noscript><p class="shell">请启用 JavaScript 浏览交互照片墙。</p></noscript>
+    </section>
+    <nav class="wall-navigation" aria-label="照片墙浏览进度"><input id="browse-position" type="range" min="0" max="1000" value="0" aria-label="横向浏览位置" /></nav>
+  </div>
+  <footer class="wall-footer shell"><span id="status" role="status" aria-live="polite">时光流动。</span></footer>
+  <dialog id="viewer" aria-label="照片大图浏览">
+    <div class="viewer-top"><span id="viewer-index"></span><button id="viewer-close" aria-label="关闭大图">关闭 <span>×</span></button></div>
+    <button class="viewer-arrow previous" id="previous" aria-label="上一张照片">‹</button>
+    <figure><img id="viewer-image" alt="" /><figcaption><span id="viewer-name"></span><span id="viewer-dimensions"></span></figcaption></figure>
+    <button class="viewer-arrow next" id="next" aria-label="下一张照片">›</button>
+    <p class="viewer-help">← → 切换照片 <span>Esc 返回墙面</span></p>
+  </dialog>
+</BaseLayout>
+<script>
+  import '../scripts/photo-wall.js';
+</script>

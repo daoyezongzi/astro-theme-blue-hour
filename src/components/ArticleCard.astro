@@ -1,0 +1,16 @@
+---
+import { categoryLabel, dateLabel, postPath, type Post } from '../lib/posts';
+import Photo from './Photo.astro';
+interface Props { post: Post }
+const { post } = Astro.props;
+const channelLabel = post.data.section === 'lab' ? '熔炉 · 研究与开发' : '心海 · 文学与思考';
+---
+<article class:list={['article-card', { 'spark-card': post.data.kind === 'spark' }]}>
+  <a class="card-photo" href={postPath(post)} tabindex="-1" aria-hidden="true"><Photo uid={post.data.uid} decorative /></a>
+  <div class="card-channel-bar">
+    <a class="channel-tag" href={`/${post.data.section}/`}>{channelLabel} ↗</a>
+    <span>{categoryLabel(post.data.categories[0])} · <time datetime={post.data.date.slice(0, 10)}>{dateLabel(post)}</time></span>
+  </div>
+  <h3><a href={postPath(post)}>{post.data.title}</a></h3>
+  <p>{post.data.description}</p>
+</article>

@@ -1,0 +1,18 @@
+---
+import { dateLabel, postPath, type Post } from '../lib/posts';
+import Photo from './Photo.astro';
+import { photography } from '../data/photos';
+interface Props { post: Post; featured?: boolean; sizes?: string }
+const { post, featured = false, sizes = '(max-width: 700px) calc(100vw - 40px), 220px' } = Astro.props;
+const hasPhoto = Object.hasOwn(photography, post.data.uid);
+---
+<article class:list={['article-row', { 'row-with-photo': hasPhoto, 'featured-row': featured }]}>
+  <time datetime={post.data.date.slice(0, 10)}>{dateLabel(post)}</time>
+  <div class="article-row-body">
+    <p class="article-meta">{featured && '精选 · '}{post.data.section === 'writing' ? '心海' : '熔炉'} · {post.data.categories[0]}{post.data.kind === 'spark' && ' · 星火'}</p>
+    <h3><a href={postPath(post)}>{post.data.title}</a></h3>
+    <p class="article-row-description">{post.data.description}</p>
+    <div class="article-row-bottom"><span class="article-row-tags">{post.data.tags.map(tag => <span>#{tag}</span>)}</span></div>
+  </div>
+  {hasPhoto && <a class="row-photo" href={postPath(post)} tabindex="-1" aria-hidden="true"><Photo uid={post.data.uid} decorative sizes={sizes} /></a>}
+</article>

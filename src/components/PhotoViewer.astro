@@ -1,0 +1,22 @@
+<dialog class="photo-viewer" aria-label="完整封面图片">
+  <form method="dialog"><button class="photo-viewer-close" autofocus>关闭图片 · 返回文章 <span aria-hidden="true">×</span></button></form>
+  <div class="photo-viewer-image"></div>
+</dialog>
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('.photo-viewer')!;
+  const trigger = document.querySelector<HTMLAnchorElement>('.post-cover > a')!;
+  trigger.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const container = viewer.querySelector('.photo-viewer-image')!;
+    if (!container.firstElementChild) {
+      const image = new Image();
+      image.alt = trigger.querySelector('img')!.alt;
+      image.src = trigger.href;
+      container.append(image);
+    }
+    viewer.showModal();
+  });
+  viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+  viewer.addEventListener('close', () => trigger.focus({ preventScroll: true }));
+</script>

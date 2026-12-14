@@ -1,0 +1,62 @@
+---
+import ArticleRow from './ArticleRow.astro';
+import PaginationControls from './PaginationControls.astro';
+import { sectionCategories, type Post, type Section } from '../lib/posts';
+import { featuredPost } from '../lib/home';
+interface Props { posts: Post[]; section: Section }
+const { posts, section } = Astro.props;
+const lead = featuredPost(posts, section);
+const ordered = [lead, ...posts.filter(post => post.data.uid !== lead.data.uid)];
+const leadSizes = '(max-width: 700px) calc(100vw - 40px), (max-width: 1176px) calc(38vw - 51.68px), 395px';
+const listSizes = '(max-width: 700px) calc(100vw - 40px), (max-width: 1000px) 220px, 280px';
+---
+<content-list id="section-articles" class={`section-list section-list-${section}`} tabindex="-1">
+  <form class="content-filters" hidden>
+    <fieldset><legend>筛选内容</legend><label><input type="radio" name="filter" value="all" checked />全部 <span>{posts.length}</span></label>{sectionCategories[section].map(category => <label><input type="radio" name="filter" value={category} />{category} <span>{posts.filter(post => post.data.categories[0] === category).length}</span></label>)}<label><input type="radio" name="filter" value="spark" />星火 <span>{posts.filter(post => post.data.kind === 'spark').length}</span></label></fieldset>
+  </form>
+  <div class="article-stream">{ordered.map(post => <div class:list={{ 'section-lead': post.data.uid === lead.data.uid }} data-kind={post.data.kind} data-category={post.data.categories[0]}><ArticleRow post={post} featured={post.data.uid === lead.data.uid} sizes={post.data.uid === lead.data.uid ? leadSizes : listSizes} /></div>)}</div>
+  <p class="empty-state" hidden>当前选项下还没有内容。</p>
+  <p class="filter-status sr-only" role="status" aria-live="polite"></p>
+  <PaginationControls />
+</content-list>
+<script>
+  import { setupPagination } from '../lib/pagination';
+  class ContentList extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form')!;
+      const cards = [...this.querySelectorAll<HTMLElement>('[data-kind]')];
+      let matching = cards;
+      const pagination = setupPagination(this, () => matching);
+      const update = () => {
+        const params = new URLSearchParams(location.search);
+        const options = [...this.querySelectorAll<HTMLInputElement>('input[name="filter"]')];
+        const requested = params.get('kind') === 'spark' ? 'spark' : params.get('category');
+        const filter = options.find(input => input.value === requested)?.value ?? 'all';
+        options.forEach(input => { input.checked = input.value === filter; });
+        let count = 0;
+        cards.forEach(card => { card.hidden = filter === 'spark' ? card.dataset.kind !== 'spark' : filter !== 'all' && card.dataset.category !== filter; if (!card.hidden) count++; });
+        matching = cards.filter(card => !card.hidden);
+        pagination.render();
+        const empty = this.querySelector<HTMLElement>('.empty-state')!;
+        empty.hidden = count > 0;
+        empty.textContent = filter === 'spark' ? '当前栏目下还没有星火。' : `${filter === 'all' ? '当前栏目' : filter}下还没有内容。`;
+        this.querySelector('.filter-status')!.textContent = `显示 ${count} 篇内容`;
+      };
+      form.hidden = false;
+      form.addEventListener('change', () => {
+        const url = new URL(location.href);
+        const filter = new FormData(form).get('filter')!.toString();
+        url.searchParams.delete('kind');
+        url.searchParams.delete('category');
+        url.searchParams.delete('page');
+        if (filter === 'spark') url.searchParams.set('kind', 'spark');
+        else if (filter !== 'all') url.searchParams.set('category', filter);
+        history.pushState(null, '', url);
+        update();
+      });
+      window.addEventListener('popstate', update);
+      update();
+    }
+  }
+  customElements.define('content-list', ContentList);
+</script>

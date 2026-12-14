@@ -1,0 +1,41 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Knot from './Knot.astro';
+interface Props { headings: MarkdownHeading[] }
+const { headings } = Astro.props;
+const minDepth = Math.min(...headings.map(heading => heading.depth));
+---
+<aside class="toc-sidebar">
+  <details class="post-toc" open>
+    <summary>本文目录 <span class="toc-count">{headings.length} 处记号</span></summary>
+    <nav aria-label="本文目录"><ol>{headings.map(heading => <li class:list={{ 'toc-subheading': heading.depth > minDepth }} data-depth={heading.depth} style={`--depth: ${heading.depth - minDepth}`}><a href={`#${heading.slug}`}><Knot /><span>{heading.text}</span></a></li>)}</ol></nav>
+  </details>
+</aside>
+<script>
+  const toc = document.querySelector<HTMLDetailsElement>('.post-toc');
+  if (toc) {
+    const desktop = matchMedia('(min-width: 768px)');
+    const adapt = () => { toc.open = desktop.matches; };
+    adapt();
+    desktop.addEventListener('change', adapt);
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('nav a')];
+    const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
+    let scheduled = false;
+    const update = () => {
+      let current = -1;
+      headings.forEach((heading, index) => { if (heading.getBoundingClientRect().top <= 120) current = index; });
+      links.forEach((link, index) => {
+        if (index === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+        link.parentElement!.classList.toggle('is-read', index < current);
+      });
+      scheduled = false;
+    };
+    const schedule = () => { if (!scheduled) { scheduled = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    new ResizeObserver(schedule).observe(document.querySelector('.post-body')!);
+    links.forEach(link => link.addEventListener('click', () => { if (!desktop.matches) toc.open = false; }));
+    update();
+  }
+</script>

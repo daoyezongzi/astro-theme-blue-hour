@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ContentList from '../components/ContentList.astro';
+import { allPosts, postSection } from '../lib/posts';
+const posts = (await allPosts()).filter(post => postSection(post) === 'lab');
+---
+<BaseLayout title="熔炉" section="lab">
+  <div class="shell interior">
+    <SectionHeading title="熔炉" label="FORGE" description="研究 · 技术 · 开发" />
+    <noscript>{posts.length} 篇文字</noscript>
+    <ContentList posts={posts} section="lab" />
+    <p class="section-tools"><a href="/lab/rss.xml">订阅熔炉 RSS ↗</a></p>
+  </div>
+</BaseLayout>

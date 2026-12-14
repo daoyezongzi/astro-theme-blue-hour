@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allPosts, dateLabel, postPath } from '../lib/posts';
+import Knot from '../components/Knot.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+const posts = await allPosts();
+const years = [...new Set(posts.map(post => post.data.date.slice(0, 4)))];
+const counts = [...years].reverse().map(year => ({
+  year,
+  count: posts.filter(post => post.data.date.startsWith(year)).length,
+  writing: posts.filter(post => post.data.date.startsWith(year) && post.data.section === 'writing').length,
+  lab: posts.filter(post => post.data.date.startsWith(year) && post.data.section === 'lab').length,
+}));
+const maxCount = Math.max(1, ...counts.map(item => item.count));
+---
+<BaseLayout title="结绳">
+  <div class="shell interior archive-page">
+    <SectionHeading title="结绳" label="CHRONICLE" description="结绳记事。" />
+    {counts.length > 0 && <section class="year-chart" aria-labelledby="year-chart-title" data-reveal>
+      <div class="year-chart-heading"><h2 id="year-chart-title">年轮</h2><p>共 {posts.length} 篇 · 按发布时间排列 · 点击年份阅读</p></div>
+      <div class="year-bars">{counts.map(item => <a class="year-column" href={`#year-${item.year}`} aria-label={`${item.year} 年，${item.count} 篇，查看文章`} title={`心海 ${item.writing} 篇 · 熔炉 ${item.lab} 篇`}>
+        <span class="year-bar-track"><span class="year-bar" style={`height: ${item.count / maxCount * 100}%`}><span class="year-count">{item.count} 篇</span></span></span>
+        <span class="year-label">{item.year}</span>
+      </a>)}</div>
+    </section>}
+    <div class="archive-thread">{years.map(year => <section class="archive-year" aria-labelledby={`year-${year}`} data-reveal>
+      <h2 id={`year-${year}`}>{year} <small>{posts.filter(post => post.data.date.startsWith(year)).length} 篇</small></h2>
+      <ol>{posts.filter(post => post.data.date.startsWith(year)).map(post => (
+        <li class={`archive-item-${post.data.section}`}>
+          <span class="archive-cord" aria-hidden="true"></span>
+          <Knot />
+          <time datetime={post.data.date.slice(0, 10)}>{dateLabel(post).slice(5)}</time>
+          <span class="timeline-category">{post.data.categories[0]}</span>
+          <a href={postPath(post)}>{post.data.title}</a>
+        </li>
+      ))}</ol>
+    </section>)}</div>
+  </div>
+</BaseLayout>

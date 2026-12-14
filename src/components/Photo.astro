@@ -1,0 +1,12 @@
+---
+import { photography, dimensions } from '../data/photos';
+interface Props { uid: string; full?: boolean; eager?: boolean; decorative?: boolean; sizes?: string }
+const { uid, full = false, eager = false, decorative = false, sizes = '(max-width: 700px) calc(100vw - 40px), (max-width: 1176px) calc(50vw - 68px), 520px' } = Astro.props;
+const config = photography[uid as keyof typeof photography];
+const group = dimensions[uid as keyof typeof dimensions];
+const variants = full ? group?.full : group?.thumbnail;
+if (!config || !variants?.length) throw new Error(`缺少图片配置或图片尺寸：${uid}`);
+const largest = variants[variants.length - 1];
+const defaultImage = variants[Math.min(1, variants.length - 1)];
+---
+<img class:list={['photo', { 'photo-full': full }]} style={!full ? `object-position: ${config.position}` : undefined} src={defaultImage.src} srcset={variants.map(item => `${item.src} ${item.width}w`).join(', ')} sizes={sizes} width={largest.width} height={largest.height} alt={decorative ? '' : config.alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" />

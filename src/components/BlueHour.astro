@@ -1,0 +1,324 @@
+---
+import Photo from './Photo.astro';
+import site from '../data/site.json';
+import type { UnsentLetter } from '../data/unsent-letters';
+interface Props { letters: UnsentLetter[] }
+const { letters } = Astro.props;
+const frames = site.frames.map(uid => {
+  const letter = letters.find(item => item.uid === uid);
+  if (!letter) throw new Error(`缺少封面文章 ${uid}`);
+  return letter;
+});
+---
+<section class="blue-hour" aria-labelledby="journal-title" data-scene="0">
+  <div class="sky" aria-hidden="true">
+    {frames.map(({ uid }, i) => (
+      <div class:list={['exposure', { exposed: !i }]}>
+        <Photo uid={uid} full decorative eager={!i} sizes={i === 0 ? '(max-width: 700px) max(100vw, 78svh), max(100vw, 102svh)' : 'max(100vw, 150svh)'} />
+      </div>
+    ))}
+    <svg class="orbit" viewBox="0 0 700 600" fill="none">
+      <defs>
+        <linearGradient id="moonlight" x1="0" y1="0" x2=".35" y2="1">
+          <stop stop-color="#fff5d9"/><stop offset=".55" stop-color="#ffd79e"/><stop offset="1" stop-color="#ed9467"/>
+        </linearGradient>
+        <path id="sparkle" d="M0-11Q.6-.6 9 0 .6.6 0 11-.6.6-9 0-1-.6 0-11" fill="#fff6df"/>
+        <linearGradient id="rain-glass" x2=".72" y2="1">
+          <stop stop-color="#ecfbff"/><stop offset=".55" stop-color="#9fdef7"/><stop offset="1" stop-color="#477aaa"/>
+        </linearGradient>
+        <mask id="lunar-phase">
+          <circle cx="0" cy="0" r="115" fill="white"/>
+          <circle cx="46" cy="-46" r="103" fill="black"/>
+        </mask>
+        <path id="iris-blade" d="M-147 0A147 147 0 0 1-91-115L36-72H-34L-76 0Z" stroke="#ffefd1" stroke-width="1.6"/>
+      </defs>
+      <g stroke="#ffefcf" stroke-width=".8">
+        <circle cx="353" cy="286" r="204" opacity=".28" stroke-dasharray="2 5"/>
+        <circle cx="353" cy="286" r="157" opacity=".48"/>
+      </g>
+      <g class="by-night" fill="#fffbe9">
+        {Array.from({length: 64}, (_, i) => (
+          <circle cx={(i * 439) % 797 - 80} cy={(i * i * 23 + 49) % 467 + 65} r={i % 4 === 0 ? 2 : 1} opacity={.34 + i % 5 * .15}/>
+        ))}
+      </g>
+      <use href="#sparkle" x="178" y="181"/><use href="#sparkle" x="507" y="317"/>
+      <use href="#sparkle" x="292" y="83"/><use href="#sparkle" x="91" y="387"/>
+      <circle cx="382" cy="132" r="4.5" fill="#f5b47f"/>
+      <g class="celestial">
+        <circle class="by-day" r="115" fill="url(#moonlight)"/>
+        <g class="by-night">
+          <circle r="115" fill="#acc5fc" opacity=".09"/>
+          <circle r="115" fill="#fff3d5" mask="url(#lunar-phase)"/>
+          <use href="#sparkle" x="56" y="-36" transform="scale(1.6)"/>
+          <use href="#sparkle" x="13" y="8"/>
+        </g>
+      </g>
+      <g class="motif flight">
+        <ellipse cx="353" cy="286" rx="341" ry="102" transform="rotate(-26 353 286)" stroke="#ffefcf" opacity=".5"/>
+        <path d="M-350 557 1012 34" stroke="#ffefcf" opacity=".3"/>
+        <path d="M-70 515Q362 435 563 190" stroke="#ffefcf" stroke-width="1.3" stroke-dasharray="5 7"/>
+        <g class="paper-flight">
+          <path d="m503 177 130-54-82 69Z" fill="#fff9e9"/>
+          <path d="m551 192 82-69-89 100Z" fill="#91aab5"/>
+          <path d="m544 223 18-28 12 8Z" fill="#d79769"/>
+          <path d="m557 195 76-72-22 111Z" fill="#ffdeb2"/>
+        </g>
+      </g>
+      <g class="motif rain">
+        <g stroke="#dcf5ff" stroke-linecap="round">
+          <path d="M251 97 128 334m147-185-41 79m-29 56-67 129m332-284-26 52m-16 30-37 71m180-156L459 342m134-147-32 60m-20 40-38 74" opacity=".68"/>
+          <path d="M191 209 155 279m379-82-32 62m-291 43-21 40" stroke-width="3"/>
+          {[72, 131, 198, 270].map((radius, i) => <ellipse cx="353" cy="395" rx={radius} ry={radius * .19} opacity={1 - i * .19} stroke-width="1.6"/>)}
+        </g>
+        <path d="M353 130C331 190 262 250 262 294a91 91 0 0 0 182 0C444 250 375 190 353 130Z" fill="url(#rain-glass)" fill-opacity=".32" stroke="#e0f8ff" stroke-width="2"/>
+        <path d="M280 287q4-17 23-45m-19 79q8 20 29 31" stroke="white" stroke-linecap="round" stroke-width="5"/>
+        <use href="#sparkle" x="440" y="267"/>
+      </g>
+      <g class="motif shutter">
+        <g stroke="#fff3d7" stroke-width="2">
+          <path d="M98 225v-93h92m325 0h93v93M98 347v93h92m325 0h93v-93"/>
+          <path d="M27 286h169m314 0h158M353 89v40m0 314v40" stroke-width="1"/>
+          <circle cx="353" cy="286" r="173" stroke-dasharray="1 8" stroke-width="8"/>
+        </g>
+        <g transform="translate(353 286)">
+          <g class="aperture">
+            {Array.from({length: 8}, (_, i) => <use href="#iris-blade" transform={`rotate(${i * 45})`} fill={i % 2 ? '#8eb5cd' : '#fff1cc'} fill-opacity={.24 + i * .065}/>)}
+          </g>
+        </g>
+        <circle cx="570" cy="167" r="9" fill="#ff9268"/>
+      </g>
+      <g class="motif river">
+        <g stroke="#ffedd2" stroke-linecap="round">
+          <path d="M43 354h614M152 376h116m127 0h130m-308 29h104m76 0h197M83 431h97m83 0h209m-171 26h98" opacity=".75"/>
+          <path d="M309 376h63m-30 29h33m-48 26h62m-55 26h19" stroke-width="5" opacity=".8"/>
+        </g>
+        <g class="paper-boat">
+          <path d="m397 310 184-21-39 64h-92Z" fill="#fff1d2"/>
+          <path d="m439 319 39-89 57 74Z" fill="#fffaf1"/>
+          <path d="m478 230 12 87 45-13Z" fill="#e5ab74"/>
+          <path d="m397 310 145 43h-92Z" fill="#a4bdca"/>
+          <path d="m581 289-39 64h-92Z" fill="#e2a377"/>
+        </g>
+        <use href="#sparkle" x="219" y="375"/><use href="#sparkle" x="479" y="428"/>
+      </g>
+    </svg>
+    <div class="emulsion"></div>
+  </div>
+  <div class="tide" aria-hidden="true"></div>
+  <div class="cover-inscription">
+    <p class="imprint"><span></span> {site.author} <i>/</i> SINCE {site.since}</p>
+    <h1 id="journal-title">{site.title}</h1>
+    {frames.map((frame, i) => (
+      <a href={frame.path} hidden={i !== 0}>{frame.quote}</a>
+    ))}
+  </div>
+  <div class="frame-bar shell">
+    <div aria-live="polite" class="frame-notes">
+      {frames.map((frame, i) => (
+        <a href={frame.path} hidden={i !== 0}>
+          <time>{frame.date}</time>
+          <span>{frame.title} <span aria-hidden="true">↗</span></span>
+        </a>
+      ))}
+    </div>
+    <a class="read-down" href="#articles" aria-label="阅读近作">
+      <svg width="22" height="46" viewBox="0 0 22 46" stroke="currentColor" fill="none" aria-hidden="true"><path d="M11 1v42m-8-9 8 9 8-9"/></svg>
+    </a>
+    <div class="frame-switch" role="group" aria-label="切换封面摄影" hidden>
+      <button type="button" aria-label="上一张摄影" data-step="-1">
+        <svg viewBox="0 0 32 16" aria-hidden="true"><path d="M1 8h30M9 1 1 8l8 7"/></svg>
+      </button>
+      <span class="frame-count" aria-hidden="true"><b>01</b><i></i>{String(frames.length).padStart(2, '0')}</span>
+      <button type="button" aria-label="下一张摄影" data-step="1">
+        <svg viewBox="0 0 32 16" aria-hidden="true"><path d="M31 8H1m22-7 8 7-8 7"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const cover = document.querySelector<HTMLElement>('.blue-hour')!;
+  const frames = cover.querySelectorAll('.exposure');
+  const notes = cover.querySelectorAll<HTMLAnchorElement>('.frame-notes a');
+  const lines = cover.querySelectorAll<HTMLAnchorElement>('.cover-inscription a');
+  const controls = cover.querySelector<HTMLElement>('.frame-switch')!;
+  const counter = controls.querySelector('b')!;
+  controls.hidden = false;
+  for (const button of controls.querySelectorAll('button')) {
+    button.addEventListener('click', () => {
+      const current = Number(cover.dataset.scene);
+      const next = (current + Number(button.dataset.step) + frames.length) % frames.length;
+      frames[current].classList.remove('exposed');
+      notes[current].hidden = true;
+      lines[current].hidden = true;
+      frames[next].classList.add('exposed');
+      notes[next].hidden = false;
+      lines[next].hidden = false;
+      cover.dataset.scene = String(next);
+      counter.textContent = String(next + 1).padStart(2, '0');
+    });
+  }
+</script>
+
+<style>
+  .blue-hour {
+    --ivory: #fff9e9;
+    position: relative;
+    isolation: isolate;
+    --wash: clamp(100px, 15svh, 166px);
+    min-height: 570px;
+    height: 74svh;
+    color: var(--ivory);
+  }
+  .sky, .sky::after, .emulsion, .exposure { position: absolute; inset: 0; }
+  .blue-hour .tide {
+    z-index: -1;
+    top: calc(100% - .55 * var(--wash));
+    height: calc(1.22 * var(--wash));
+  }
+  :global(html[data-atmosphere="daylight"]) .blue-hour::before {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    pointer-events: none;
+    inset: calc(100% - var(--wash)) 0 -560px;
+    background:
+      radial-gradient(ellipse 32% 42% at 73% var(--wash), #ffe4bb80, transparent),
+      linear-gradient(#345a74, #a9c5d4 var(--wash), #cddfe8 48%, transparent);
+  }
+  .sky {
+    z-index: -1;
+    bottom: calc(-.52 * var(--wash));
+    mask-image:
+      linear-gradient(black calc(100% - var(--wash)), #000c calc(100% - .63 * var(--wash)), #0002 calc(100% - .22 * var(--wash)), transparent),
+      radial-gradient(ellipse 82% calc(var(--wash) * 1.24) at 24% 100%, transparent 17%, #0009 56%, black 95%);
+    mask-composite: intersect;
+    overflow: hidden;
+    background: radial-gradient(ellipse 34% 36% at 73% 39%, #ffba83, #94b3c0 49%, transparent),
+                linear-gradient(165deg, #153a56, #467b99 50%, #284e68);
+  }
+  :global(html[data-atmosphere="midnight"]) .sky {
+    background: radial-gradient(ellipse at 73% 36%, #243d67, transparent 48%),
+                linear-gradient(165deg, #030918, #0b1830 54%, #19374d);
+  }
+  .exposure { opacity: 0; transition: opacity 850ms ease; }
+  .exposure.exposed { opacity: 1; }
+  .exposure :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  :global(html[data-atmosphere="midnight"]) .exposure :global(img) { filter: brightness(.65) contrast(1.12) saturate(.92); }
+  :global(html[data-atmosphere="midnight"]) .exposure:not(:first-child)::after {
+    background: linear-gradient(105deg, #050d24cb, #0b224477), linear-gradient(#020615aa, transparent 68%);
+  }
+  .exposure:first-child {
+    top: 32%;
+    mask-image: linear-gradient(transparent, #000 33%);
+  }
+  .exposure:first-child :global(img) { object-position: 50% 32%; }
+  .exposure:not(:first-child)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, #06142be0, #10263822 85%), linear-gradient(#08152991, transparent 35%);
+  }
+  .sky::after {
+    content: '';
+    background: linear-gradient(transparent 48%, #04142355 64%, #06172aa6 80%, #42637b33);
+  }
+  :global(html[data-atmosphere="daylight"]) .sky::after {
+    background: linear-gradient(transparent 45%, #6096af24 61%, #09233db8 78%, #80b4d185);
+  }
+  .emulsion {
+    opacity: .12;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23grain)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  }
+  .orbit {
+    position: absolute;
+    width: min(47vw, 60svh);
+    left: 73%;
+    top: 36%;
+    transform: translate(-50%, -50%);
+    overflow: visible;
+  }
+  .celestial { transform: translate(353px, 286px); }
+  [data-scene="1"] .celestial { transform: translate(353px, 295px) scale(.56); }
+  [data-scene="2"] .celestial { transform: translate(353px, 286px) scale(.53); }
+  [data-scene="3"] .celestial { transform: translate(353px, 241px) scale(.92); }
+  .orbit .by-day { filter: drop-shadow(0 0 26px #ffc18155); }
+  :global(html[data-atmosphere="midnight"]) .by-day,
+  :global(html[data-atmosphere="daylight"]) .by-night { display: none; }
+  .motif { opacity: 0; transition: opacity .55s ease; }
+  [data-scene="0"] .flight, [data-scene="1"] .rain,
+  [data-scene="2"] .shutter, [data-scene="3"] .river { opacity: 1; }
+  .cover-inscription { position: absolute; top: 38%; left: max(8vw, (100% - var(--page-width)) / 2); transform: translateY(-50%); }
+  .imprint { display: flex; align-items: center; gap: 16px; font: 13px/1.5 var(--mono); letter-spacing: .16em; }
+  .imprint span { width: 42px; height: 1px; background: #f4c994; }
+  .imprint i { color: #f4c994; }
+  h1 { font: 400 clamp(64px, min(7vw, 10.5svh), 124px)/1.22 var(--serif); letter-spacing: .085em; margin: 18px 0 20px -.045em; color: inherit; }
+  .cover-inscription a { font-size: clamp(17px, 1.42vw, 25px); letter-spacing: .14em; text-shadow: 0 1px 6px #06172a; }
+  .frame-bar {
+    position: absolute;
+    bottom: calc(.48 * var(--wash));
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .frame-notes a { display: grid; gap: 6px; font-size: 20px; letter-spacing: .08em; }
+  .frame-notes time { font: 12px var(--mono); color: #f4c994; letter-spacing: .13em; }
+  .frame-notes a span span { margin-left: .5em; font-family: var(--sans); font-size: .8em; }
+  .read-down { position: absolute; left: 50%; transform: translateX(-50%); padding: 10px; }
+  .read-down svg { display: block; }
+  .frame-switch, .frame-count { display: flex; gap: 18px; align-items: center; }
+  .frame-count { font: 13px var(--mono); color: #bdc8d4; gap: 12px; }
+  .frame-count b { font-weight: 400; color: white; }
+  .frame-count i { width: 54px; height: 1px; background: #fff6; }
+  button { display: grid; place-items: center; width: 48px; height: 48px; background: none; cursor: pointer; border: 1px solid #fffa; border-radius: 50%; color: inherit; }
+  button svg { fill: none; stroke: currentColor; width: 24px; stroke-width: 1.5; }
+  a:hover, button:hover { color: #ffdbac; border-color: currentColor; }
+  a:focus-visible, button:focus-visible { outline-color: #fff9e9; }
+  @media (prefers-reduced-motion: no-preference) {
+    .celestial { transition: transform .75s cubic-bezier(.2,.65,.2,1); }
+    .paper-flight { animation: glide 7s ease-in-out infinite alternate; }
+    .paper-boat { animation: drift 5s ease-in-out infinite alternate; }
+    @keyframes drift { to { transform: translate(-12px, 3px); } }
+    .aperture { transition: transform 1.1s ease; transform: rotate(-32deg); }
+    [data-scene="2"] .aperture { transform: rotate(0); }
+    @keyframes glide { to { transform: translate(7px, -10px); } }
+    .cover-inscription { animation: appear 1.1s ease-out; }
+    @keyframes appear { from { opacity: 0; translate: 0 10px; } }
+  }
+  @media (prefers-reduced-motion: reduce) { .exposure, .motif { transition: none; } }
+  @media (max-width: 1020px) {
+    .cover-inscription { left: 6%; top: 40%; }
+    h1 { font-size: 7.9vw; }
+    .orbit { top: 36%; left: 74%; }
+    .exposure:first-child { top: 38%; }
+  }
+  @media (max-width: 700px) {
+    .blue-hour { min-height: 610px; height: 76svh; --wash: 96px; }
+    :global(html[data-atmosphere="daylight"]) .sky {
+      background: radial-gradient(ellipse 64% 20% at 63% max(53%, 354px), #ffc18b, #8db1c1 48%, transparent),
+                  linear-gradient(165deg, #153a56, #396987 47%, #284e68);
+    }
+    .cover-inscription { top: max(32%, 211px); }
+    .imprint { gap: 10px; font-size: 10px; }
+    .imprint span { width: 26px; }
+    h1 { font-size: min(14vw, 68px); margin-block: 14px 16px; }
+    .cover-inscription a { font-size: clamp(13px, 3.6vw, 18px); letter-spacing: .07em; }
+    .orbit { width: min(80vw, 46svh); top: max(53%, 354px); left: 63%; }
+    .exposure:first-child { top: 48%; }
+    .exposure:first-child :global(img) { object-position: 24% 50%; }
+    .exposure:nth-child(3) :global(img) { object-position: 28% 50%; }
+    .frame-notes a { font-size: clamp(14px, 4.1vw, 16px); }
+    .frame-notes time { font-size: 10px; }
+    .frame-switch { gap: 6px; }
+    .frame-count { gap: 4px; font-size: 11px; }
+    .frame-count i { width: 10px; }
+    button { width: 38px; height: 38px; }
+    button svg { width: 18px; }
+    .read-down { bottom: -32px; padding: 2px 10px; }
+    .read-down svg { height: 24px; stroke-width: 2; }
+  }
+  @media (max-width: 350px) {
+    .frame-count { display: none; }
+  }
+</style>

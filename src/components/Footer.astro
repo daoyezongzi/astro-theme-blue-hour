@@ -1,0 +1,8 @@
+---
+import site from '../data/site.json';
+---
+<footer class="site-footer shell">
+  <div><a class="footer-title" href="/">{site.title}</a><p>{site.description}</p></div>
+  <div class="footer-links"><a href="/about/">关于</a><a href="/photos/">流光</a><a href="/rss.xml">RSS</a>{site.email && <a href={'mailto:'+site.email}>Email ↗</a>}</div>
+  <small>© {new Date().getFullYear()} {site.author}</small>
+</footer>

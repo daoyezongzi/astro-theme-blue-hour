@@ -1,0 +1,56 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { categoryLabel, dateLabel, postPath, postSection, type Post } from '../lib/posts';
+import { library } from '../lib/library';
+import References from '../components/References.astro';
+import TopicLinks from '../components/TopicLinks.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
+import type { MarkdownHeading } from 'astro';
+import Photo from '../components/Photo.astro';
+import site from '../data/site.json';
+import { photography, dimensions } from '../data/photos';
+import PostToc from '../components/PostToc.astro';
+import PhotoViewer from '../components/PhotoViewer.astro';
+interface Props { post: Post; headings: MarkdownHeading[]; next?: Post }
+const { post, headings, next } = Astro.props;
+const section = postSection(post);
+const sectionName = section === 'lab' ? '熔炉' : '心海';
+const { relations } = await library();
+const cover = photography[post.data.uid as keyof typeof photography];
+const coverImages = dimensions[post.data.uid as keyof typeof dimensions]?.full;
+const charCount = (post.body ?? '').replace(/\s+/g, '').length;
+const readMinutes = Math.max(1, Math.round(charCount / 380));
+---
+<BaseLayout title={post.data.title} description={post.data.description} article section={section}>
+  <ReadingProgress />
+  {cover && <figure class="shell post-cover" style={`--cover-position: ${cover.position}`}><a href={coverImages[coverImages.length - 1].src} aria-label="查看完整封面图片"><Photo uid={post.data.uid} full eager sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1176px) calc(100vw - 96px), 1080px" /><span class="cover-view">查看全图 ↗</span></a>{cover.caption && <figcaption>{cover.caption}</figcaption>}</figure>}
+  <div class="shell post-shell">
+    <div class="post-top-bar">
+      <a class="text-link back-link" href={`/${section}/`}>← 返回{sectionName}</a>
+      <button type="button" class="atelier-switch focus-switch" data-focus-toggle aria-pressed="false" aria-label="切换专注阅读模式">
+        <svg class="ritual-icon icon-focus" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity="0.14" />
+          <circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none" />
+        </svg>
+        <span data-focus-label>专注</span>
+      </button>
+    </div>
+    <header class="post-heading">
+      <p class="eyebrow">{sectionName} · {post.data.categories.map(categoryLabel).join(' / ')}{post.data.kind === 'spark' && ' · 星火'}</p>
+      <h1>{post.data.title}</h1>
+      <div class="article-meta">
+        <time datetime={post.data.date.slice(0, 10)}>{dateLabel(post)}</time>
+        <span>{post.data.attribution ?? site.author}</span>
+        <span class="read-stats">{charCount} 字 · 约 {readMinutes} 分钟</span>
+      </div>
+    </header>
+    <div class:list={['post-reading', { 'has-toc': headings.length > 0 }]}>
+    {headings.length > 0 && <PostToc headings={headings} />}
+    <div class="post-content">
+    <article class="prose post-body"><slot /></article>
+    <div class="post-end"><p class="post-tags">{post.data.tags.map(tag => <span>#{tag}</span>)}</p><TopicLinks uid={post.data.uid} /><References title="本文引用" edges={relations.outgoing(post.data.uid)} direction="outgoing" /><References title="引用本文" edges={relations.incoming(post.data.uid)} direction="incoming" />{next && <div class="next-post"><span class="eyebrow">继续阅读</span><a href={postPath(next)}>{next.data.title} <span aria-hidden="true">→</span></a></div>}<p class="section-tools"><a class="text-link" href="#main">返回顶部 ↑</a><a href={`/${section}/rss.xml`}>订阅{sectionName} RSS ↗</a></p></div>
+    </div>
+    </div>
+  </div>
+  {cover && <PhotoViewer />}
+</BaseLayout>

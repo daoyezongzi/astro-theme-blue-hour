@@ -1,0 +1,13 @@
+{
+  "url": "https://example.org",
+  "title": "青蓝时刻",
+  "subtitle": "Blue Hour",
+  "author": "旅人",
+  "since": 2025,
+  "description": "沿岸的文字、影像和制作笔记。",
+  "email": "",
+  "featured": { "writing": "harbour", "lab": "palette" },
+  "frames": ["harbour", "rain", "palette", "tide"],
+  "intro": "日暮时分。",
+  "preface": "把路上看见的风景，写给远方的朋友。"
+}

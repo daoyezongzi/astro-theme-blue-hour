@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import References from '../../components/References.astro';
+import { library } from '../../lib/library';
+import { postPath } from '../../lib/posts';
+import { render } from 'astro:content';
+export async function getStaticPaths() {
+  const { topics } = await library();
+  return topics.map(topic => ({ params: { slug: topic.data.uid }, props: { topic } }));
+}
+const { topic } = Astro.props;
+const { posts, relations } = await library();
+const { Content } = await render(topic);
+---
+<BaseLayout title={topic.data.title} description={topic.data.description}><div class="shell interior topic-page">
+  <a class="text-link" href="/topics/">← 全部竹简</a>
+  <header class="page-heading"><p class="eyebrow">TOPIC · 竹简导读</p><h1>{topic.data.title}</h1><p>{topic.data.description}</p></header>
+  <section class="topic-questions"><h2>从这些问题出发</h2><ul>{topic.data.questions.map(question => <li>{question}</li>)}</ul></section>
+  <section class="topic-reading"><h2>建议阅读顺序</h2><ol>{topic.data.members.map(member => {const post = posts.find(post => post.data.uid === member.post)!; return <li><div><span class="eyebrow">{post.data.section === 'writing' ? '心海' : '熔炉'}</span><h3><a href={postPath(post)}>{post.data.title} →</a></h3><p>{member.reason}</p></div></li>;})}</ol></section>
+  <section class="prose topic-intro"><h2>导读</h2><Content /></section>
+  <References title="引用本篇竹简" edges={relations.incoming(`topic-${topic.data.uid}`)} direction="incoming" />
+</div></BaseLayout>

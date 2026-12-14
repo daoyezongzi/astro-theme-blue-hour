@@ -1,0 +1,104 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+import '../styles/friends.css';
+import '../styles/journal.css';
+import type { Section } from '../lib/posts';
+interface Props { title?: string; description?: string; article?: boolean; section?: Section; immersive?: boolean }
+import site from '../data/site.json';
+const { title, description = site.description, article = false, section, immersive = false } = Astro.props;
+const fullTitle = title ? `${title} · ${site.title}` : `${site.title} · ${site.subtitle}`;
+const canonical = Astro.url.pathname === '/404/' ? undefined : new URL(Astro.url.pathname, Astro.site);
+const theme = Astro.url.pathname.startsWith('/photos/') ? 'photos' : Astro.url.pathname.startsWith('/links/') ? 'friends' : Astro.url.pathname.startsWith('/archive/') ? 'archive' : Astro.url.pathname.startsWith('/topics/') ? 'topics' : section;
+---
+<!doctype html>
+<html lang="zh-CN" data-atmosphere="midnight" data-atmosphere-source="auto">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#100c0a" />
+    <script is:inline>
+      try {
+        const root = document.documentElement;
+        const now = Date.now();
+        let mode = '';
+        let source = 'auto';
+        const raw = localStorage.getItem('letters-atmosphere');
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (
+              parsed &&
+              (parsed.mode === 'daylight' || parsed.mode === 'midnight') &&
+              typeof parsed.until === 'number' &&
+              Number.isFinite(parsed.until) &&
+              now < parsed.until &&
+              parsed.until - now <= 86400000
+            ) {
+              mode = parsed.mode;
+              source = 'manual';
+            } else {
+              localStorage.removeItem('letters-atmosphere');
+            }
+          } catch {
+            localStorage.removeItem('letters-atmosphere');
+          }
+        }
+        if (!mode) {
+          const hour = new Date(now).getHours();
+          mode = hour >= 6 && hour < 18 ? 'daylight' : 'midnight';
+          source = 'auto';
+        }
+        root.dataset.atmosphere = mode;
+        root.dataset.atmosphereSource = source;
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', mode === 'daylight' ? '#f3ede3' : '#100c0a');
+      } catch {}
+    </script>
+    <style is:inline>
+      @view-transition { navigation: auto; }
+      @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {canonical ? (
+      <Fragment>
+        <meta property="og:url" content={canonical} />
+        <link rel="canonical" href={canonical} />
+      </Fragment>
+    ) : <meta name="robots" content="noindex" />}
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+  </head>
+  <body class={theme ? `theme-${theme}` : undefined} data-article={article || undefined} data-cover={Astro.url.pathname === '/' || undefined}>
+    {!article && Astro.url.pathname !== '/' && <div class="tide" aria-hidden="true"></div>}
+    <div class="atelier-backdrop" aria-hidden="true">
+      <div class="atelier-glow"></div>
+      <div class="suprematist-stage">
+        <span class="suprematist-lamp"></span>
+        <span class="suprematist-mist"></span>
+        <span class="suprematist-wedge"></span>
+        <span class="suprematist-axis"></span>
+        <span class="suprematist-crossbar"></span>
+        <span class="suprematist-square"></span>
+        <span class="suprematist-orb"></span>
+        <span class="suprematist-plumb"></span>
+      </div>
+      {theme !== 'photos' && <canvas id="atelier-rain"></canvas>}
+      <div class="atelier-grain"></div>
+    </div>
+    <a class="skip-link" href="#main">跳转到正文</a>
+    <Header section={section} />
+    <main id="main" tabindex="-1"><slot /></main>
+    {!immersive && <Footer />}
+    <script>
+      import '../scripts/atelier';
+    </script>
+  </body>
+</html>

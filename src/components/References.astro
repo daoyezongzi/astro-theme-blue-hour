@@ -1,0 +1,13 @@
+---
+import type { Reference } from '../lib/relations';
+interface Props { title: string; edges: Reference[]; direction: 'incoming' | 'outgoing' }
+const { title, edges, direction } = Astro.props;
+---
+{edges.length > 0 && <section class="reference-section">
+  <h2>{title} <small>{edges.length}</small></h2>
+  <ul class="reference-list">{edges.slice(0, 3).map(edge => {
+    const document = direction === 'incoming' ? edge.source : edge.target;
+    return <li><span class="eyebrow">{document.type} · {document.date.slice(0, 10)}</span><a href={document.path}>{document.title} →</a><details><summary>引用位置 · {edge.locations.length}</summary><ul>{edge.locations.map(location => <li><a href={`${edge.source.path}${location.heading ? `#${location.heading}` : ''}`}>{location.label}</a>{location.targetHeading && <a href={`${edge.target.path}#${location.targetHeading}`}>查看目标章节 →</a>}</li>)}</ul></details></li>;
+  })}</ul>
+  {edges.length > 3 && <details><summary>查看全部引用</summary><ul class="reference-list">{edges.slice(3).map(edge => {const document = direction === 'incoming' ? edge.source : edge.target; return <li><a href={document.path}>{document.title} →</a></li>;})}</ul></details>}
+</section>}

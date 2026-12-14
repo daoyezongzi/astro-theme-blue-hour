@@ -1,0 +1,46 @@
+---
+import type { Section } from '../lib/posts';
+import Search from './Search.astro';
+import site from '../data/site.json';
+interface Props { section?: Section }
+const { section } = Astro.props;
+const path = Astro.url.pathname;
+const links = [
+  { href: '/about/', label: '本我', active: path.startsWith('/about') },
+  { href: '/writing/', label: '心海', active: section === 'writing' || path.startsWith('/writing') },
+  { href: '/lab/', label: '熔炉', active: section === 'lab' || path.startsWith('/lab') },
+  { href: '/archive/', label: '结绳', active: path.startsWith('/archive') },
+  { href: '/topics/', label: '竹简', active: path.startsWith('/topics') },
+  { href: '/photos/', label: '流光', active: path.startsWith('/photos') },
+  { href: '/links/', label: '友人', active: path.startsWith('/links') },
+];
+---
+<header class="site-header">
+  <a class="wordmark" href="/" aria-label={site.title+'，首页'}>
+    <svg class="paper-mark" aria-hidden="true" viewBox="0 0 48 40" fill="currentColor">
+      <path d="M1 17 47 2 16 22Z M19 24 47 2 34 36Z"/>
+      <path d="m17 25 7 5-9 8Z" opacity=".65"/>
+    </svg>
+    <span lang="en">{site.subtitle}</span>
+  </a>
+  <div class="header-right">
+    <nav aria-label="主要导航">
+      {links.map(link => <a href={link.href} aria-current={link.active ? 'page' : undefined}>{link.label}</a>)}
+    </nav>
+    <span class="local-time" data-atelier-clock></span>
+    <Search />
+    <div class="atelier-controls" aria-label="画面切换">
+      <button type="button" class="atelier-switch" data-atmosphere-toggle aria-pressed="false" aria-label="切换至昼纸模式">
+        <svg class="ritual-icon icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="12" cy="12" r="5" fill="currentColor" fill-opacity=".3"/>
+          <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>
+        </svg>
+        <svg class="ritual-icon icon-eclipse" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path class="eclipse-crescent" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" fill="currentColor" fill-opacity="0.22" />
+          <circle class="eclipse-spark" cx="19" cy="5" r="1.5" fill="currentColor" stroke="none" />
+        </svg>
+        <span data-atmosphere-label>夜色</span>
+      </button>
+    </div>
+  </div>
+</header>

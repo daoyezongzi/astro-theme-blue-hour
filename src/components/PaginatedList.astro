@@ -1,0 +1,22 @@
+---
+import PaginationControls from './PaginationControls.astro';
+interface Props { id: string; parameter?: string }
+const { id, parameter = 'page' } = Astro.props;
+---
+<paginated-list id={id} data-parameter={parameter} tabindex="-1">
+  <slot />
+  <PaginationControls />
+</paginated-list>
+<script>
+  import { setupPagination } from '../lib/pagination';
+  class PaginatedList extends HTMLElement {
+    connectedCallback() {
+      const items = [...this.querySelectorAll<HTMLElement>('[data-page-item]')];
+      const parameter = this.dataset.parameter!;
+      const pagination = setupPagination(this, () => items, parameter);
+      window.addEventListener('popstate', pagination.render);
+      pagination.render();
+    }
+  }
+  customElements.define('paginated-list', PaginatedList);
+</script>

@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import PaginatedList from '../../components/PaginatedList.astro';
+import { library } from '../../lib/library';
+const { topics } = await library();
+---
+<BaseLayout title="竹简"><div class="shell interior">
+  <SectionHeading title="竹简" label="TOPICS" description="沿着一个问题，连接心海与熔炉中的思考。" />
+  <PaginatedList id="topic-list">
+  {topics.map((topic, index) => <a class="topic-feature" data-page-item href={`/topics/${topic.data.uid}/`}>
+    <span class="section-index">{String(index + 1).padStart(2, '0')}</span>
+    <div class="topic-feature-body">
+      <h2>{topic.data.title}</h2>
+      <p>{topic.data.description}</p>
+      <small>{topic.data.members.length} 篇内容 · 阅读竹简 →</small>
+    </div>
+  </a>)}
+  </PaginatedList>
+</div></BaseLayout>

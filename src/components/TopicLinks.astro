@@ -1,0 +1,12 @@
+---
+import { library } from '../lib/library';
+import { postPath } from '../lib/posts';
+interface Props { uid: string }
+const { uid } = Astro.props;
+const { topics, posts } = await library();
+const relevant = topics.filter(topic => topic.data.members.some(member => member.post === uid));
+---
+{relevant.map(topic => <details class="topic-links"><summary>相关阅读 · {topic.data.title}</summary><p>{topic.data.description}</p><ol>{topic.data.members.filter(member => member.post !== uid).map(member => {
+  const post = posts.find(post => post.data.uid === member.post)!;
+  return <li><a class="topic-link" href={postPath(post)}><span>{post.data.title} →</span><small>{member.reason}</small></a></li>;
+})}</ol></details>)}

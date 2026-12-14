@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import site from '../data/site.json';
+---
+<BaseLayout title="关于">
+  <div class="shell interior">
+    <header class="page-heading"><p class="eyebrow">ABOUT</p><h1>{site.author}</h1></header>
+    <div class="prose"><p>{site.preface}</p><p>{site.description}</p>
+      <p><a href="/archive/">浏览全部文章</a> · <a href="/rss.xml">订阅 RSS</a></p>
+    </div>
+  </div>
+</BaseLayout>
